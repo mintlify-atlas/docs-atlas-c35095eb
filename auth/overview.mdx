@@ -1,0 +1,51 @@
+---
+title: "Authenticate Mercadona CLI: HAR Import, cURL, and Refresh Tokens"
+sidebarTitle: "Overview"
+description: "Mercadona CLI uses Bearer tokens (SimpleJWT). Learn the three auth methods: HAR import for headless-forever sessions, cURL import for one-off access, and manual refresh token seeding."
+---
+
+Read commands — `search`, `batch`, `product`, and `categories` — require no login and work anonymously from any IP. Cart and checkout commands require a Bearer token (SimpleJWT) issued by Mercadona's API. The very first login must happen in a real browser because the `POST /api/auth/tokens/` endpoint requires a Google reCAPTCHA Enterprise token that can only be minted by a browser, and Google-account users have no password at all. Once you have authenticated once, however, the **refresh token** renews your session completely headlessly: `POST /api/auth/tokens/ {refresh_token}` needs no CAPTCHA, rotates the token, and works from any IP indefinitely — one browser login, then unattended forever.
+
+## Auth methods
+
+| Method | Command | Refresh token? | Headless renewal? | When to use |
+|---|---|---|---|---|
+| HAR import | `import-har` | ✅ Yes | ✅ Forever | Recommended — works for email and Google logins |
+| cURL import | `import-curl` | ❌ No | ❌ ~6 weeks | Quick one-off, no ongoing use |
+| Manual seed | `set-refresh` | ✅ Yes | ✅ Forever | Advanced: copy token manually from DevTools |
+| Password login | `login` | ❌ | ❌ Fails headless | Last resort, requires browser reCAPTCHA |
+
+## How token renewal works
+
+Every authenticated command loads the cached session from `~/.mercadona/token.json`. When a request returns `401 token_not_valid`, the client automatically calls `POST /api/auth/tokens/` with the stored `refresh_token` to obtain a fresh `access_token`. The response may also rotate the refresh token itself — the new value is written back to `token.json` immediately. The original request is then retried transparently, so a token expiry is invisible to the caller.
+
+The access token is a SimpleJWT and lasts approximately six weeks. The refresh token is durable: it remains valid until you explicitly log out in the browser or Mercadona rotates it server-side. As long as `config.toml` holds a valid refresh token, the CLI is always authenticated.
+
+## Credential precedence
+
+The client resolves credentials in the following order, stopping at the first source that provides a usable token:
+
+1. **Flags** — `--wh`, `--lang`, and similar per-command flags (no direct token flag; tokens come from the sources below)
+2. **Environment variables** — `MERCADONA_TOKEN`, `MERCADONA_COOKIE`, `MERCADONA_CUSTOMER`, `MERCADONA_USER`, `MERCADONA_PASS`
+3. **`~/.mercadona/config.toml`** — `[auth] refresh_token`, `username`, `password`
+4. **Cached session** — `~/.mercadona/token.json` (written by `import-har`, `import-curl`, `set-refresh`, and `login`)
+
+A refresh token in `config.toml` triggers an automatic headless refresh if no access token is found. Credentials stored under `[auth] username` / `password` in `config.toml` can also trigger a full login, but that call requires a reCAPTCHA token the CLI cannot supply — so in practice only the `refresh_token` path yields a working headless session.
+
+<Warning>
+The CLI never echoes secret values. After `import-har`, `import-curl`, and `set-refresh` it prints only the **length** of each credential (e.g. `token=312 chars`) and the non-secret customer ID. Secrets never appear in stdout, stderr, or log output.
+</Warning>
+
+## Next steps
+
+<CardGroup cols={3}>
+  <Card title="HAR Import" icon="file-arrow-up" href="/auth/import-har">
+    Export a HAR from DevTools and extract your refresh token for headless-forever auth. Recommended for all new setups.
+  </Card>
+  <Card title="cURL Import" icon="terminal" href="/auth/import-curl">
+    Copy a browser request as cURL to import a Bearer token for a quick one-off authenticated session.
+  </Card>
+  <Card title="set-refresh" icon="key" href="/auth/set-refresh">
+    Seed a refresh token directly from DevTools into config.toml without a full HAR export.
+  </Card>
+</CardGroup>

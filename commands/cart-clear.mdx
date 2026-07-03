@@ -1,0 +1,50 @@
+---
+title: "mercadona cart clear: Empty Your Cart in One Write"
+sidebarTitle: "cart clear"
+description: "Remove all items from your cart in a single atomic write. Prints how many products were removed. Authentication required."
+---
+
+`cart clear` empties your entire cart in a single GET + PUT — it removes all product lines atomically. It is the recommended first step before building a fresh basket with `cart set-many`, ensuring you start from a known empty state.
+
+## Synopsis
+
+```
+mercadona cart clear [flags]
+```
+
+## Flags
+
+| Flag | Default | Description |
+|---|---|---|
+| `--wh <code>` | config/mad1 | Warehouse code |
+| `--json` | false | Emit raw cart JSON (PUT response) |
+
+## Examples
+
+```bash
+# Clear all items
+mercadona cart clear
+
+# Clear and get JSON confirmation
+mercadona cart clear --json
+```
+
+## Human output
+
+On success, the command prints how many products were removed:
+
+```
+✓ carrito vaciado (5 productos eliminados)
+```
+
+If the cart is already empty when the command runs, no write is issued and a different message is shown:
+
+```
+✓ el carrito ya está vacío
+```
+
+With `--json`, the raw PUT response (the new empty cart object) is emitted to stdout instead.
+
+<Note>
+The recommended pattern for replacing an existing basket is to run `cart clear` first, then `cart set-many -f basket.txt`. This guarantees the resulting cart contains exactly the products in your file, with no leftover lines from a previous session. If you only want to add or adjust specific items without wiping the rest, use `cart set-many` directly — it applies changes on top of whatever is already in the cart.
+</Note>

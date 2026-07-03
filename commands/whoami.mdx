@@ -1,0 +1,51 @@
+---
+title: "mercadona whoami: Verify Your Authenticated Session"
+sidebarTitle: "whoami"
+description: "Verify that your current session is valid. Calls GET /api/customers/me/ and prints your customer ID. Use after import-har or import-curl to confirm auth works."
+---
+
+`mercadona whoami` makes an authenticated request to verify your current session. It calls the Mercadona API and prints your customer ID on success. Use it after `import-har`, `import-curl`, or `set-refresh` to confirm authentication is working before issuing cart or checkout commands.
+
+## Synopsis
+
+```text
+mercadona whoami [flags]
+```
+
+## Flags
+
+| Flag | Default | Description |
+|---|---|---|
+| `--json` | `false` | Emit raw customer JSON to stdout |
+
+## Examples
+
+```bash
+# Check authentication status
+mercadona whoami
+# ok — authenticated. customer id=12345
+
+# Emit the raw customer API response
+mercadona whoami --json
+```
+
+## When to Use
+
+Run `whoami` any time you need to confirm a session is valid:
+
+- After `import-har` to verify the HAR was parsed correctly
+- After `import-curl` to confirm the Bearer token was captured
+- After `set-refresh` to confirm the refresh token auto-renewed successfully
+- When troubleshooting a `401` error on cart or checkout commands
+
+## Common Failure Messages
+
+| Message | Cause | Fix |
+|---|---|---|
+| `not authenticated: …` | No usable session found | Run `import-har` or `set-refresh` to seed credentials |
+| `401 token_not_valid` | Access token expired | With a refresh token the CLI auto-renews; if it still fails, the refresh token has also rotated — re-export a HAR or re-run `set-refresh` |
+| `a cookie alone does not authenticate the API` | `import-curl` captured a cookie but no Bearer token | Re-copy a request that includes the `authorization: Bearer …` header |
+
+<Tip>
+  The customer ID is decoded from the JWT access token's `customer_uuid` claim — you never need to know or track it manually. The literal `me` alias is rejected by the Mercadona API (returns `403`), so the CLI always resolves and uses the numeric customer ID extracted from the token.
+</Tip>

@@ -1,47 +1,184 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with Mercadona CLI in 5 Minutes"
+sidebarTitle: "Quickstart"
+description: "Go from zero to a priced shopping basket in five minutes. Search products, batch-price a list, explore categories, and optionally authenticate for cart access."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+Mercadona CLI operates in two modes. The **anonymous read mode** — search, batch pricing, product detail, and category browsing — requires no login and works from any IP. The **authenticated mode** — cart management, checkout, and order placement — requires a browser login once to seed a refresh token, after which the CLI renews the session headlessly. This guide walks through both.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  <Step title="Install the CLI">
+    The quickest cross-platform install is via npm:
 
     ```bash
-    npm install your-package
+    npm install -g @ivorpad/mercadona
+    ```
+
+    Or, on macOS and Linux, use the curl installer:
+
+    ```bash
+    curl -fsSL https://raw.githubusercontent.com/ivorpad/mercadona-cli/main/install.sh | sh
+    ```
+
+    Confirm the binary is on your `PATH`:
+
+    ```bash
+    mercadona version
+    ```
+
+    See [Installation](/installation) for all options including manual binary download and building from source.
+  </Step>
+
+  <Step title="Search for products">
+    Search the catalog using plain text. No login is required — searches go directly to Algolia.
+
+    ```bash
+    mercadona search queso --limit 5
+    ```
+
+    Example output:
+
+    ```
+    [51110] Queso rallado mozzarella pizza-Roma Hacendado — 1.60€  (8.000€/kg)
+    [52234] Queso tierno Hacendado — 2.35€  (11.750€/kg)
+    [51112] Queso parmesano rallado Hacendado — 1.85€  (18.500€/kg)
+    [51099] Queso manchego curado Hacendado — 3.15€  (15.750€/kg)
+    [51120] Queso en lonchas light Hacendado — 1.60€  (13.333€/kg)
+    ```
+
+    Each result shows the product id, name, price, and reference price per unit weight or volume. Pass `--json` to get the full Algolia hit object for agent consumption.
+
+    Use `--fresh` to drop frozen (Congelados) and canned (Conservas) aisles from results, surfacing the fresh product when a bare term would otherwise top-rank the preserved version:
+
+    ```bash
+    mercadona search mejillon --fresh --limit 1
     ```
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+
+  <Step title="Batch-price a shopping list">
+    `batch` resolves many search terms in approximately one request, returning the top hit per term with its price. Write your list line by line and pipe it in:
 
     ```bash
-    your-cli init
+    printf 'queso\ncarne\nmayonesa\n' | mercadona batch -f -
+    ```
+
+    Example output:
+
+    ```
+    • queso     → [51110] Queso rallado mozzarella pizza-Roma Hacendado — 1.60€ (8.000€/kg)
+    • carne     → [34157] Carne de pimiento choricero Hacendado — 1.55€ (11.072€/kg)
+    • mayonesa  → [13406] Mayonesa Hacendado — 1.20€ (2.400€/L)
+    ```
+
+    Or save your list to a file and pass it with `-f`:
+
+    ```bash
+    mercadona batch -f lista.txt
+    ```
+
+    Once you have product ids, you can use `mercadona total` to compute an exact basket total from `<id> [qty]` lines, with arithmetic done in integer cents so fractional quantities for weight items are exact.
+  </Step>
+
+  <Step title="Get product details">
+    Fetch the full detail for a single product by its id — price, packaging format, canonical URL, and nutrition data when available:
+
+    ```bash
+    mercadona product 13406
+    ```
+
+    Example output:
+
+    ```
+    [13406] Mayonesa Hacendado
+      precio: 1.20€  (2.400€/L)
+      formato: Bote
+      url: https://tienda.mercadona.es/product/13406/mayonesa-hacendado-bote
+    ```
+
+    Add `--json` to get the full structured response including `product_information.nutritional_information`, `nutrition_information` (allergens and ingredients), `brand`, `ean`, `origin`, and `details`:
+
+    ```bash
+    mercadona product 13406 --json
     ```
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+
+  <Step title="Explore categories">
+    Print the full category tree to see what top-level and nested categories are available:
 
     ```bash
-    your-cli start
+    mercadona categories
     ```
+
+    Fetch all products in a specific category by its id. Category `118` is Arroz (rice):
+
+    ```bash
+    mercadona categories --id 118 --json
+    ```
+
+    The `--json` flag returns the raw API response, which you can pipe into `jq` for filtering. For example, find every product in a category that has a price decrease flagged:
+
+    ```bash
+    mercadona categories --id 112 --json | jq '.. | objects | select(.price_decreased==true)'
+    ```
+  </Step>
+
+  <Step title="Authenticate and manage your cart (optional)">
+    Authenticated commands require a browser sign-in once to capture a refresh token. The recommended method is `import-har`.
+
+    **Set your warehouse first.** Product ids and prices are per-warehouse; online checkout requires the cart's warehouse to match your delivery address. Resolve your postal code to the correct warehouse and save it as the default:
+
+    ```bash
+    mercadona set-postal 28022
+    ```
+
+    **Import a HAR file.** In your browser, open DevTools → Network, sign in to [tienda.mercadona.es](https://tienda.mercadona.es) (by email or Google), then export the HAR from the Network panel (the download icon → "Export HAR…"). Import it:
+
+    ```bash
+    mercadona import-har --file tienda.mercadona.es.har
+    ```
+
+    This writes the durable `refresh_token` to `~/.mercadona/config.toml` (mode `0600`). Every future `401 token_not_valid` response triggers an automatic headless token refresh — no browser needed again.
+
+    **Confirm authentication:**
+
+    ```bash
+    mercadona whoami
+    ```
+
+    Expected output:
+
+    ```
+    ok — customer id=<your-customer-id>
+    ```
+
+    **Inspect and build a cart:**
+
+    ```bash
+    mercadona cart get --json
+    mercadona cart add 51110 2 --max 80
+    ```
+
+    **Apply many lines at once** with `cart set-many`. It prices the basket first, so `--max` can refuse before any write happens:
+
+    ```bash
+    printf '51110 2\n13406 1\n' | mercadona cart set-many -f - --max 80
+    ```
+
+    Pass `0` as the quantity to remove a line. Use `cart clear` to empty the entire cart in one write.
   </Step>
 </Steps>
 
 <Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
-
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+  Every command accepts `--json` to emit structured data to stdout with logs and errors on stderr and exit code `1` on failure. This makes all commands safe to pipe directly into `jq`, agent tool calls, or shell scripts without parsing human-readable text.
 </Tip>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="key" href="/auth/overview">
+    Learn the full HAR import flow, the curl import fallback, and how headless token refresh works.
+  </Card>
+  <Card title="Command Reference" icon="terminal" href="/commands/common-flags">
+    Complete syntax and flags for every command, including common flags like `--wh`, `--lang`, and `--json`.
+  </Card>
+</CardGroup>

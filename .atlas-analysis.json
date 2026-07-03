@@ -1,0 +1,135 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Mercadona CLI",
+  "projectDescription": "An unofficial, agent-friendly Go CLI for tienda.mercadona.es — search products, read prices, manage a cart, and prepare checkout from the terminal with structured JSON output for programmatic and AI-agent use.",
+  "theme": "palm",
+  "primaryColor": "#eca51c",
+  "lightColor": "#07955f",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Authentication",
+            "pages": [
+              "auth/overview",
+              "auth/import-har",
+              "auth/import-curl",
+              "auth/set-refresh"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/config-file",
+              "configuration/warehouse-location",
+              "configuration/spending-guard"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/agent-integration",
+              "guides/recipes",
+              "guides/claude-skill"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Command Reference",
+        "groups": [
+          {
+            "group": "Read Commands",
+            "pages": [
+              "commands/search",
+              "commands/batch",
+              "commands/product",
+              "commands/categories",
+              "commands/total"
+            ]
+          },
+          {
+            "group": "Cart Commands",
+            "pages": [
+              "commands/cart-get",
+              "commands/cart-add-set",
+              "commands/cart-set-many",
+              "commands/cart-clear"
+            ]
+          },
+          {
+            "group": "Checkout Commands",
+            "pages": [
+              "commands/checkout-create",
+              "commands/checkout-delivery",
+              "commands/checkout-submit"
+            ]
+          },
+          {
+            "group": "Utility Commands",
+            "pages": [
+              "commands/whoami",
+              "commands/set-postal",
+              "commands/common-flags"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Anonymous product search via Algolia (no login required)",
+    "Batch search: price up to ~100 items in a single request",
+    "Deterministic basket totaling in integer cents (no float drift)",
+    "Full authenticated cart management (add, set, set-many, clear)",
+    "End-to-end checkout flow (create, delivery slot selection, submit)",
+    "Spending guard (--max flag, env var, or config) for safe agent automation",
+    "Headless session renewal via durable refresh token (no repeated browser logins)",
+    "HAR/cURL import for credential bootstrapping",
+    "Structured --json output on stdout for agent/script consumption",
+    "Algolia app-id self-healing: auto-rediscovers credentials when they rotate",
+    "Warehouse/postal-code resolution for per-region catalog accuracy",
+    "Bundled Claude Code skill (mercadona-shop) for AI-driven grocery shopping"
+  ],
+  "publicApiSurface": [
+    "mercadona search <term...> [--limit N] [--category <id|name>] [--fresh] [--json]",
+    "mercadona batch [-f file] [--hits N] [--category <id|name>] [--fresh] [--json]",
+    "mercadona total [-f file] [--json]",
+    "mercadona product <id> [--json]",
+    "mercadona categories [--id N] [--json]",
+    "mercadona set-postal <postal_code>",
+    "mercadona import-har [--file f] [--save]",
+    "mercadona import-curl [--file f]",
+    "mercadona set-refresh <token> [--stdin]",
+    "mercadona login [--user E] [--password-stdin] [--save]",
+    "mercadona whoami [--json]",
+    "mercadona cart get [--json]",
+    "mercadona cart add <id> <qty> [--max EUR] [--json]",
+    "mercadona cart set <id> <qty> [--max EUR] [--json]",
+    "mercadona cart set-many [-f file] [--max EUR] [--json]",
+    "mercadona cart clear [--json]",
+    "mercadona checkout create [--max EUR] [--json]",
+    "mercadona checkout addresses [--json]",
+    "mercadona checkout slots --address <id> [--json]",
+    "mercadona checkout get --checkout <id> [--json]",
+    "mercadona checkout set-delivery --checkout <id> --address <id> --slot <id> [--max EUR] [--json]",
+    "mercadona checkout submit --checkout <id> --yes [--max EUR] [--json]",
+    "MERCADONA_TOKEN, MERCADONA_COOKIE, MERCADONA_CUSTOMER env vars",
+    "MERCADONA_USER, MERCADONA_PASS env vars",
+    "MERCADONA_MAX_EUR env var (spending cap)",
+    "MERCADONA_CONFIG_DIR env var (config directory override)",
+    "MERCADONA_CONCURRENCY env var (parallel price-fetch concurrency)",
+    "~/.mercadona/config.toml ([auth], [defaults], [limits] sections)"
+  ]
+}

@@ -1,0 +1,78 @@
+---
+title: "Select Delivery Address and Slot for Mercadona Checkout"
+sidebarTitle: "checkout delivery"
+description: "Browse delivery slots with checkout slots, then attach an address and slot to your checkout with checkout set-delivery. Both steps are reversible before submit."
+---
+
+After creating a checkout, you need to attach a delivery address and time slot before submitting. `checkout slots` lists available delivery slots for a given address, and `checkout set-delivery` locks in your choice. Both steps are fully reversible — they reserve nothing irreversibly until `checkout submit --yes` is run.
+
+## Synopsis
+
+```text
+mercadona checkout slots --address <id> [flags]
+mercadona checkout set-delivery --checkout <id> --address <id> --slot <id> [flags]
+```
+
+## `checkout slots` Flags
+
+| Flag | Required | Description |
+|---|---|---|
+| `--address <id>` | ✅ | Delivery address ID (from `checkout create` or `checkout addresses`) |
+| `--json` | — | Emit raw slots JSON |
+
+## `checkout set-delivery` Flags
+
+| Flag | Required | Description |
+|---|---|---|
+| `--checkout <id>` | ✅ | Checkout ID |
+| `--address <id>` | ✅ | Delivery address ID (integer) |
+| `--slot <id>` | ✅ | Delivery slot ID (string) |
+| `--max <eur>` | — | Refuse if total (products + delivery fee) exceeds this amount |
+| `--json` | — | Emit raw response JSON |
+
+## Complete Delivery Selection Flow
+
+```bash
+# 1. Create checkout and capture IDs
+CHK=$(mercadona checkout create --json | jq -r '.id')
+ADDR=$(mercadona checkout create --json | jq -r '.address.id')
+
+# Or list addresses separately
+mercadona checkout addresses
+
+# 2. Browse available slots
+mercadona checkout slots --address $ADDR --json
+
+# 3. Attach address + slot
+mercadona checkout set-delivery --checkout $CHK --address $ADDR --slot <slot-id> --max 90
+```
+
+## Slots JSON Shape
+
+The `checkout slots` command returns a paginated list of available delivery windows:
+
+```json
+{
+  "next_page": null,
+  "results": [
+    {
+      "id": "slot-abc123",
+      "start": "2025-01-15T09:00:00+01:00",
+      "end": "2025-01-15T11:00:00+01:00",
+      "price": "8.20",
+      "available": true,
+      "open": true
+    }
+  ]
+}
+```
+
+Note the type difference: slot `id` is a **string**; address `id` is an **integer**. Pass them to the matching flags accordingly — `--slot slot-abc123` and `--address 12345`.
+
+<Note>
+  `next_page` in the slots response is used to paginate across available windows. If no slots show `"available": true` for a given address, check `"open"` on each entry and try another address with `checkout addresses`, or query slots again on a different date. Slots are fetched from `GET /api/customers/<id>/addresses/<addr>/slots/` — they live under the address, not the checkout.
+</Note>
+
+<Tip>
+  Set `--max` on `checkout set-delivery` to cover **products plus the delivery fee** — the slot price (shown in the `price` field, typically ~8.20€) is added to your order total at this step, not at `checkout create`. A basket capped at 80€ should use `--max 90` here.
+</Tip>

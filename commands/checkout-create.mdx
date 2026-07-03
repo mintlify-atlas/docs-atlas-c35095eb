@@ -1,0 +1,66 @@
+---
+title: "mercadona checkout create: Open a Checkout from Your Cart"
+sidebarTitle: "checkout create"
+description: "Create a checkout from your current cart. Returns a checkout ID and default delivery address. Use --max to cap spend. Authentication required."
+---
+
+`mercadona checkout create` converts your current cart into a checkout object, returning a checkout ID and default delivery address. This is reversible — creating a checkout reserves nothing and costs nothing. Only `checkout submit` places a real order.
+
+## Synopsis
+
+```text
+mercadona checkout create [flags]
+mercadona checkout addresses
+mercadona checkout get --checkout <id>
+```
+
+## Flags
+
+| Flag | Default | Description |
+|---|---|---|
+| `--max <eur>` | `0` / env / config | Refuse if checkout total exceeds this amount |
+| `--wh <code>` | config / `mad1` | Warehouse code |
+| `--json` | `false` | Emit raw checkout JSON |
+
+## Example Flow
+
+```bash
+# Create checkout and capture ID
+mercadona checkout create --json --max 80
+
+# List saved delivery addresses
+mercadona checkout addresses
+
+# View an existing checkout
+mercadona checkout get --checkout <id>
+```
+
+## JSON Output Shape
+
+When `--json` is passed, the response includes the checkout ID, the embedded default delivery address, and the order summary:
+
+```json
+{
+  "id": "<checkout-id>",
+  "address": {
+    "id": 12345,
+    "street": "Calle Mayor 1",
+    "city": "Madrid"
+  },
+  "summary": {
+    "total": "18.56"
+  }
+}
+```
+
+<Note>
+  Orders below **60€** are rejected by the Mercadona API. When your basket is under this threshold, `checkout create` prints a warning to stderr — `faltan X€ para el mínimo` — so that `--json` stdout remains clean and parseable. The delivery fee (~8.20€) is added on top once a slot is chosen, so the minimum applies to the product subtotal alone.
+</Note>
+
+<Note>
+  Delivery slots are **not** returned by `checkout create`. They hang off the delivery address, not the checkout. Fetch them separately with `checkout slots --address <id>` after capturing the address ID from the create response.
+</Note>
+
+<Tip>
+  Size `--max` to cover the product subtotal **plus** the delivery fee (~8.20€). A basket that fits within `--max 80` at cart time should use `--max 90` at checkout, since the slot price is added when you run `checkout set-delivery`.
+</Tip>
