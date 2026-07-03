@@ -1,7 +1,7 @@
 ---
-title: "Mercadona CLI Global Flags and Exit Codes"
+title: "Mercadona CLI Common Flags: --wh, --lang, and --json"
 sidebarTitle: "Common Flags"
-description: "--wh, --lang, and --json are global flags accepted by every command. Flags may appear anywhere after the subcommand. Exit code 0 on success, 1 on error."
+description: "--wh, --lang, and --json are accepted by every command and may appear anywhere after the subcommand. Exit code 0 on success, 1 on error, 2 on usage error."
 ---
 
 Three flags are accepted by every Mercadona CLI command and can appear anywhere after the subcommand name — before or after positional arguments. This is by design: placing `--max` or `--json` at the end of a long command line works reliably, and safety flags like `--max` are never silently dropped.

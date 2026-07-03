@@ -1,7 +1,7 @@
 ---
-title: "Use the Mercadona Shop Claude Code Skill"
+title: "Use the mercadona-shop Claude Code Skill for Shopping"
 sidebarTitle: "Claude Skill"
-description: "The bundled mercadona-shop Claude Code skill drives the full shopping workflow: resolve a list to real products, fill the cart, prepare delivery, and place orders with safety gates."
+description: "Install the mercadona-shop Claude Code skill to resolve grocery lists, fill the cart, prepare delivery, and place orders — guarded by two safety gates."
 ---
 
 The repository ships a Claude Code skill called `mercadona-shop`, found at `.claude/skills/mercadona-shop/`. Install it in your Claude Code skills directory and it drives the full grocery shopping workflow end to end — resolving natural-language requests into real priced products, filling the cart, preparing delivery checkout, and placing the order — with two mandatory safety gates that require your explicit approval before any irreversible action.
@@ -30,8 +30,8 @@ mercadona version
 
 The `mercadona-shop` skill converts natural-language grocery requests into real Mercadona orders. It understands both Spanish and English phrasings:
 
-- **Spanish**: "hazme la compra", "haz la compra de Mercadona", "añade leche al carrito", "¿cuánto cuesta esta lista?", "pídeme estos productos"
-- **English**: "do my Mercadona shop", "price this grocery list at Mercadona", "fill my Mercadona cart with…", "order these groceries"
+- **Spanish**: "hazme la compra", "haz la compra de Mercadona", "compra en Mercadona", "añade leche al carrito", "¿cuánto cuesta esta lista?", "pídeme estos productos"
+- **English**: "do my Mercadona shop", "price this grocery list at Mercadona", "fill my Mercadona cart", "order these groceries"
 - **Recipe mode**: "quiero hacer una paella para 4", "ingredientes para una cena para 6" — the skill resolves the full ingredient list, scaling quantities to your headcount, and asks about allergens before pricing anything
 
 The skill also triggers when you paste a grocery list and mention Mercadona, without needing to say "skill" or "CLI" explicitly.

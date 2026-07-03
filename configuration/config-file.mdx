@@ -1,7 +1,7 @@
 ---
 title: "Mercadona CLI Configuration File and Environment Variables"
 sidebarTitle: "Config File"
-description: "State lives in ~/.mercadona/config.toml. Covers the [auth], [defaults], and [limits] sections, all supported env vars, and how to override the config directory."
+description: "Manage ~/.mercadona/config.toml: [auth], [defaults], and [limits] sections, all 8 env var overrides, and the MERCADONA_CONFIG_DIR directory override."
 ---
 
 All persistent state lives in `~/.mercadona/` — override the location by setting `MERCADONA_CONFIG_DIR` before any command. The directory holds three files: `config.toml` (user-authored settings and credentials), `token.json` (machine-managed session cache written on every token refresh), and `algolia.json` (auto-refreshed search credentials that rotate with the live SPA bundle).

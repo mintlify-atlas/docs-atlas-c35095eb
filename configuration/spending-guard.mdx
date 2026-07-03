@@ -1,7 +1,7 @@
 ---
-title: "Spending Guard: Cap Cart and Checkout Totals for Safe Agent Use"
+title: "Spending Guard: Cap Cart and Checkout Totals with --max"
 sidebarTitle: "Spending Guard"
-description: "The --max flag, MERCADONA_MAX_EUR env var, and [limits].max_eur config cap how much the CLI can spend. cart set-many refuses before writing; checkout submit fails closed."
+description: "Set a spending cap via --max, MERCADONA_MAX_EUR, or [limits].max_eur. cart set-many refuses before writing; checkout submit fails closed when a cap is set."
 ---
 
 The spending guard lets you cap how much the CLI can spend — essential when an AI agent drives the CLI. Any cart or checkout operation that would exceed the cap is refused with a non-zero exit code and a clear `error:` line on stderr, so agents stop instead of overspending. The guard is enforced at every write step, including the irreversible `checkout submit`.
@@ -48,13 +48,12 @@ The spending guard applies to every command that writes the cart or advances the
 mercadona cart add <id> <qty> --max 80
 mercadona cart set <id> <qty> --max 80
 mercadona cart set-many -f basket.txt --max 80
-mercadona cart clear --max 80
 mercadona checkout create --max 80
 mercadona checkout set-delivery --checkout <id> --address <id> --slot <id> --max 80
 mercadona checkout submit --checkout <id> --max 80 --yes
 ```
 
-Read-only commands (`search`, `batch`, `product`, `categories`, `cart get`, `checkout get`) do not enforce the cap — they never spend anything.
+Read-only commands (`search`, `batch`, `product`, `categories`, `cart get`, `cart clear`, `checkout get`) do not enforce the cap — they never spend or add to the cart total.
 
 ## How `cart set-many` enforces the cap
 
@@ -76,7 +75,7 @@ This means a cap breach from `set-many` always leaves the cart unchanged. The sa
 - If the order total **can be read** and exceeds the cap → refuse with a non-zero exit.
 - If the order total **cannot be read** for any reason → also refuse rather than proceed blind.
 
-Without any cap set, `submit` prints a warning when the total can't be verified but still proceeds (open behaviour). With a cap, it never proceeds blind.
+Without any cap set, `submit` prints a warning that no budget guard is active and still proceeds. With a cap set, it never proceeds blind — an unreadable total is treated as a failure.
 
 ## Error messages
 
@@ -99,7 +98,7 @@ These three amounts are easy to conflate but are completely separate concepts:
 | Figure | What it is | Where it applies |
 |---|---|---|
 | **Minimum order ≈ 60€** | A *floor* — the product subtotal must clear this for checkout to proceed. The CLI prints a `faltan X€…` warning (to stderr) in `cart get` and `checkout create` when the basket is below it. | Set by Mercadona's API; not controlled by the CLI. |
-| **`--max` on cart commands** | A *ceiling* on the **product subtotal** only. | `cart add`, `cart set`, `cart set-many`, `cart clear` |
+| **`--max` on cart commands** | A *ceiling* on the **product subtotal** only. | `cart add`, `cart set`, `cart set-many` |
 | **`--max` on checkout commands** | A *ceiling* on the **total including the delivery fee** (~8.20€). Must be sized to cover products *plus* delivery. | `checkout create`, `checkout set-delivery`, `checkout submit` |
 
 ## Example: agent-safe configuration

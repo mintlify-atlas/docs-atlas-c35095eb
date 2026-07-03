@@ -1,7 +1,7 @@
 ---
-title: "Get Started with Mercadona CLI in 5 Minutes"
+title: "Mercadona CLI Quickstart: Search, Price, and Manage a Cart"
 sidebarTitle: "Quickstart"
-description: "Go from zero to a priced shopping basket in five minutes. Search products, batch-price a list, explore categories, and optionally authenticate for cart access."
+description: "Go from install to a priced basket in five minutes. Search, batch-price a list, browse categories, and optionally authenticate for cart access."
 ---
 
 Mercadona CLI operates in two modes. The **anonymous read mode** — search, batch pricing, product detail, and category browsing — requires no login and works from any IP. The **authenticated mode** — cart management, checkout, and order placement — requires a browser login once to seed a refresh token, after which the CLI renews the session headlessly. This guide walks through both.
@@ -38,7 +38,7 @@ Mercadona CLI operates in two modes. The **anonymous read mode** — search, bat
 
     Example output:
 
-    ```
+    ```text
     [51110] Queso rallado mozzarella pizza-Roma Hacendado — 1.60€  (8.000€/kg)
     [52234] Queso tierno Hacendado — 2.35€  (11.750€/kg)
     [51112] Queso parmesano rallado Hacendado — 1.85€  (18.500€/kg)
@@ -64,7 +64,7 @@ Mercadona CLI operates in two modes. The **anonymous read mode** — search, bat
 
     Example output:
 
-    ```
+    ```text
     • queso     → [51110] Queso rallado mozzarella pizza-Roma Hacendado — 1.60€ (8.000€/kg)
     • carne     → [34157] Carne de pimiento choricero Hacendado — 1.55€ (11.072€/kg)
     • mayonesa  → [13406] Mayonesa Hacendado — 1.20€ (2.400€/L)
@@ -76,7 +76,17 @@ Mercadona CLI operates in two modes. The **anonymous read mode** — search, bat
     mercadona batch -f lista.txt
     ```
 
-    Once you have product ids, you can use `mercadona total` to compute an exact basket total from `<id> [qty]` lines, with arithmetic done in integer cents so fractional quantities for weight items are exact.
+    Once you have product ids, price the basket exactly with `total`. It reads `<id> [qty]` lines (inline `#` comments are ignored) and sums in integer cents — fractional quantities work for weight items:
+
+    ```bash
+    printf '51110 2\n13406 1\n' | mercadona total -f -
+    ```
+
+    Or save a basket file and pass it with `-f`:
+
+    ```bash
+    mercadona total -f basket.txt
+    ```
   </Step>
 
   <Step title="Get product details">
@@ -88,7 +98,7 @@ Mercadona CLI operates in two modes. The **anonymous read mode** — search, bat
 
     Example output:
 
-    ```
+    ```text
     [13406] Mayonesa Hacendado
       precio: 1.20€  (2.400€/L)
       formato: Bote
@@ -139,6 +149,8 @@ Mercadona CLI operates in two modes. The **anonymous read mode** — search, bat
 
     This writes the durable `refresh_token` to `~/.mercadona/config.toml` (mode `0600`). Every future `401 token_not_valid` response triggers an automatic headless token refresh — no browser needed again.
 
+    **Alternative methods.** If you already have a refresh token, seed it directly with `set-refresh <token>`. For a quick one-off session without a refresh token, use `import-curl` with a DevTools "Copy as cURL" string — note that it cannot auto-renew when the access token expires. `login --user … --password …` also exists but requires a `recaptcha_token` and fails for Google accounts; `import-har` is strongly preferred. See [Authentication](/auth/overview) for the full details.
+
     **Confirm authentication:**
 
     ```bash
@@ -147,7 +159,7 @@ Mercadona CLI operates in two modes. The **anonymous read mode** — search, bat
 
     Expected output:
 
-    ```
+    ```text
     ok — customer id=<your-customer-id>
     ```
 

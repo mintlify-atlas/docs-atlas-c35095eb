@@ -1,7 +1,7 @@
 ---
 title: "Seed a Mercadona Refresh Token for Headless Auth"
 sidebarTitle: "set-refresh"
-description: "Manually seed a durable refresh token into ~/.mercadona/config.toml. Use --stdin to keep the token out of shell history. The CLI then auto-renews sessions headlessly."
+description: "Seed a refresh token into config.toml for headless Mercadona CLI auto-renewal. Use --stdin to keep the token out of shell history and process arguments."
 ---
 
 `set-refresh` writes a refresh token directly to `[auth] refresh_token` in `~/.mercadona/config.toml`. Use it when you already have the token — copied from a DevTools network response or from browser local storage — and want to skip the full HAR export step. Once seeded, every authenticated command auto-refreshes the session on `401 token_not_valid` with no browser interaction required.

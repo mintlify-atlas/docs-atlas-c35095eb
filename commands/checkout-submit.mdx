@@ -1,7 +1,7 @@
 ---
 title: "mercadona checkout submit: Place a Real Mercadona Order"
-sidebarTitle: "checkout submit"
-description: "Submit a checkout to place a real order. Requires --yes and --max spending cap. Verifies the total before submitting. This action is IRREVERSIBLE."
+sidebarTitle: "Checkout Submit"
+description: "Place a real Mercadona order. Requires --yes. Use --max to cap spend; budget check fails closed. Irreversible — cannot be undone from the CLI."
 ---
 
 `mercadona checkout submit` places a real order on your Mercadona account. This is irreversible and spends real money. The command requires both `--yes` (explicit consent) and — when a spending cap is configured — verifies the order total against that cap before placing the order.

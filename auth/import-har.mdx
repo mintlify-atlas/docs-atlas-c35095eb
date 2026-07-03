@@ -1,7 +1,7 @@
 ---
 title: "Import a Browser HAR File for Headless Mercadona Auth"
 sidebarTitle: "HAR Import"
-description: "Export a HAR file from DevTools after signing in, then run import-har to extract your refresh token. Works for email and Google logins. Renews sessions headlessly forever."
+description: "Export a DevTools HAR after logging in, then run import-har to seed your refresh token. Works for email and Google logins. Enables headless auto-renewal."
 ---
 
 `import-har` is the preferred authentication method for Mercadona CLI. It parses a browser HAR export (an archive of all network activity captured by DevTools), extracts the refresh token from the `POST /api/auth/tokens/` or `POST /api/auth/social/google/` response, seeds it into `~/.mercadona/config.toml`, and caches the full session — access token, cookie, and customer ID — to `~/.mercadona/token.json`. From that point on, every `401 token_not_valid` response triggers an automatic headless refresh and retry. You never need to open a browser again.

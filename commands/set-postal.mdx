@@ -1,6 +1,6 @@
 ---
-title: "mercadona set-postal: Resolve Your Postal Code to a Warehouse"
-sidebarTitle: "set-postal"
+title: "mercadona set-postal: Pin Your Delivery Warehouse"
+sidebarTitle: "Set Postal"
 description: "Resolve a Spanish postal code to the Mercadona warehouse that serves it, and save it as the default in config.toml. No login required."
 ---
 
@@ -22,7 +22,9 @@ mercadona set-postal <postal_code> [flags]
 
 | Flag | Default | Description |
 |---|---|---|
-| `--json` | `false` | Emit `{"postal_code", "warehouse"}` JSON |
+| `--wh <code>` | config `[defaults].warehouse`, else `mad1` | Warehouse code override (unused by resolution itself; sets context for subsequent commands) |
+| `--lang <code>` | config `[defaults].lang`, else `es` | Language for API responses |
+| `--json` | `false` | Emit `{"postal_code": "<cp>", "warehouse": "<wh>"}` JSON |
 
 ## Examples
 

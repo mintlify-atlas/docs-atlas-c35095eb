@@ -1,7 +1,7 @@
 ---
 title: "mercadona cart get: Inspect Your Current Shopping Cart"
 sidebarTitle: "cart get"
-description: "Fetch your current cart contents: product names, quantities, unit prices, line subtotals, and total. Authentication required. Use --json for the raw cart JSON."
+description: "Fetch your cart: product names, quantities, unit prices, line subtotals, and running total. Authentication required. Use --json for the raw cart JSON."
 ---
 
 `mercadona cart get` fetches your current cart and displays each line with the product name, quantity, unit price, and a calculated subtotal. It requires a valid authenticated session. Pass `--json` to receive the raw cart API response on stdout instead of the human-readable view.
@@ -17,6 +17,7 @@ mercadona cart get [flags]
 | Flag | Default | Description |
 |---|---|---|
 | `--wh <code>` | config/mad1 | Warehouse code |
+| `--lang <code>` | config/es | Language code (es, en, ca, eu, vai) |
 | `--json` | false | Emit raw cart JSON to stdout |
 
 ## Examples
@@ -29,7 +30,7 @@ mercadona cart get --json | jq -r '.summary.total'
 
 ## Human output format
 
-Each cart line is rendered as `[id] display_name — qty × unit_price€ = subtotal€`. The header line shows the cart ID, schema version, product count, and running total.
+Each cart line is rendered as `[id] display_name — qty × unit_price€ = subtotal€` when the API returns a price for that line. If no price is available (the product was added in a different warehouse session, for example), the fallback format is `[id] qty × display_name`. The header line shows the cart ID, schema version, product count, and running total.
 
 ```
 cart abc123  (v7, 3 productos, total 18.56€)

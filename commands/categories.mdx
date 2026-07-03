@@ -1,7 +1,7 @@
 ---
 title: "mercadona categories: Browse the Product Category Tree"
-sidebarTitle: "categories"
-description: "List the full category tree or fetch all products in a single category. Use --id to drill into a category. Combine with jq to sort by price-per-kilo or find deals."
+sidebarTitle: "Categories"
+description: "List the full Mercadona category tree or fetch all products in a category. Use --id to drill in. Pipe to jq to sort by price per kilo or scan for deals."
 ---
 
 `mercadona categories` lists the full Mercadona category tree — top-level sections and their subcategories with numeric IDs and names. With `--id N`, it fetches all products in that category directly from the catalog API, which is useful for sorting by reference price, scanning for discounts, or building a product list without a search query. No authentication is required.

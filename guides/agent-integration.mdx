@@ -1,17 +1,17 @@
 ---
 title: "Integrate Mercadona CLI with AI Agents and Scripts"
 sidebarTitle: "Agent Integration"
-description: "Mercadona CLI is designed for programmatic use: structured --json output, exit codes, stderr logs, spending caps, and idempotent batch writes make it safe for AI-agent automation."
+description: "How to drive the Mercadona CLI from AI agents: exit codes, --json output, env vars, spending caps, idempotent set-many writes, and IP requirements."
 ---
 
-The Mercadona CLI was designed from the ground up for AI agents and shell scripts. All data goes to stdout, all log messages and errors go to stderr, every command exits with code `0` on success and `1` on error, and a spending guard actively stops agents before they can overspend. These properties make the CLI safe to pipe, parse, and orchestrate without special wrappers.
+The Mercadona CLI was designed from the ground up for AI agents and shell scripts. All data goes to stdout, all log messages and errors go to stderr, every command exits with code `0` on success, `1` on error, or `2` on a usage error, and a spending guard actively stops agents before they can overspend. These properties make the CLI safe to pipe, parse, and orchestrate without special wrappers.
 
 ## Output conventions
 
 The CLI follows Unix conventions strictly, so standard tooling like `jq`, `awk`, and shell pipelines work without ceremony:
 
 - **Data → stdout, logs/errors → stderr.** Your pipeline only sees clean output; error messages never contaminate JSON.
-- **Exit code `0` on success, `1` on error.** Agents can `set -e` or check `$?` without parsing output.
+- **Exit code `0` on success, `1` on error, `2` on a usage error.** Agents can `set -e` or check `$?` without parsing output.
 - **`--json` on any command emits machine-readable JSON.** The flag can appear anywhere after the subcommand.
 - **Safe to pipe immediately:**
 
@@ -156,6 +156,23 @@ mercadona categories --id 112 --json | jq '.. | objects | select(.price_decrease
 ```
 
 The search hit shape (from `search --json` and `batch --json`) carries `id`, `display_name`, `packaging`, `categories`, and `price_instructions` (with `unit_price`, `reference_price`, `reference_format`). The cart shape (from `cart get --json`) carries `id`, `version`, `products_count`, `lines`, and `summary.total`.
+
+## Environment variables
+
+All configuration that should not appear in shell history or process arguments can be passed via environment variables. The full set:
+
+| Variable | Purpose |
+|---|---|
+| `MERCADONA_TOKEN` | Bearer access token (short-lived, ~6 weeks) |
+| `MERCADONA_COOKIE` | Session cookie accompanying the access token |
+| `MERCADONA_CUSTOMER` | Customer ID (decoded automatically from the token when omitted) |
+| `MERCADONA_USER` | Username/email for `login` (fallback; prefer `import-har`) |
+| `MERCADONA_PASS` | Password for `login` (fallback; prefer `import-har`) |
+| `MERCADONA_MAX_EUR` | Session-wide spending cap in euros — every command honours it |
+| `MERCADONA_CONCURRENCY` | Parallel price-fetch threads inside `set-many` (1–16, default 4) |
+| `MERCADONA_CONFIG_DIR` | Override the default config directory (`~/.mercadona/`) |
+
+Precedence for credentials: flags > env > `~/.mercadona/config.toml` > cached `token.json`.
 
 ## Rate limiting and concurrency
 

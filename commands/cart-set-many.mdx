@@ -1,7 +1,7 @@
 ---
-title: "mercadona cart set-many: Replace the Entire Basket in One Write"
+title: "mercadona cart set-many: Replace Your Basket in One Write"
 sidebarTitle: "cart set-many"
-description: "Apply many <id> <qty> lines in a single atomic cart write. Prices the resulting basket before writing so --max refuses before any change. Authentication required."
+description: "Apply many id qty lines in a single cart write. Prices the basket before writing so --max refuses before any change is made. Authentication required."
 ---
 
 `cart set-many` is the preferred way to build or replace a basket. It reads the current cart once, applies every `<id> <qty>` change you specify, prices the full resulting basket, enforces the budget cap if set, and issues a single PUT — no race conditions between concurrent reads, and no repeated round-trips to the server.
@@ -19,6 +19,7 @@ mercadona cart set-many [-f file] [flags] [id qty ...]
 | `-f <file>` | — | File with one `<id> <qty>` per line (`-` = stdin) |
 | `--max <eur>` | 0/env/config | Refuse if resulting cart total exceeds this amount |
 | `--wh <code>` | config/mad1 | Warehouse code |
+| `--lang <code>` | config/es | Language code (es, en, ca, eu, vai) |
 | `--json` | false | Emit raw cart JSON (PUT response) |
 
 ## Input format

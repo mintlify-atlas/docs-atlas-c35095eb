@@ -1,7 +1,7 @@
 ---
 title: "mercadona whoami: Verify Your Authenticated Session"
-sidebarTitle: "whoami"
-description: "Verify that your current session is valid. Calls GET /api/customers/me/ and prints your customer ID. Use after import-har or import-curl to confirm auth works."
+sidebarTitle: "Whoami"
+description: "Verify that your current session is valid. Prints your customer ID. Use after import-har, import-curl, or set-refresh to confirm authentication is working."
 ---
 
 `mercadona whoami` makes an authenticated request to verify your current session. It calls the Mercadona API and prints your customer ID on success. Use it after `import-har`, `import-curl`, or `set-refresh` to confirm authentication is working before issuing cart or checkout commands.
@@ -16,6 +16,8 @@ mercadona whoami [flags]
 
 | Flag | Default | Description |
 |---|---|---|
+| `--wh <code>` | config `[defaults].warehouse`, else `mad1` | Warehouse code passed to the API request |
+| `--lang <code>` | config `[defaults].lang`, else `es` | Language for the API response |
 | `--json` | `false` | Emit raw customer JSON to stdout |
 
 ## Examples

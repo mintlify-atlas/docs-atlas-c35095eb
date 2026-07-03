@@ -1,7 +1,7 @@
 ---
 title: "Select Delivery Address and Slot for Mercadona Checkout"
-sidebarTitle: "checkout delivery"
-description: "Browse delivery slots with checkout slots, then attach an address and slot to your checkout with checkout set-delivery. Both steps are reversible before submit."
+sidebarTitle: "Checkout Delivery"
+description: "List delivery slots with checkout slots and attach an address and slot to your checkout with set-delivery. Both steps are reversible before submit."
 ---
 
 After creating a checkout, you need to attach a delivery address and time slot before submitting. `checkout slots` lists available delivery slots for a given address, and `checkout set-delivery` locks in your choice. Both steps are fully reversible — they reserve nothing irreversibly until `checkout submit --yes` is run.
@@ -17,7 +17,7 @@ mercadona checkout set-delivery --checkout <id> --address <id> --slot <id> [flag
 
 | Flag | Required | Description |
 |---|---|---|
-| `--address <id>` | ✅ | Delivery address ID (from `checkout create` or `checkout addresses`) |
+| `--address <id>` | ✅ | Delivery address ID (integer, from `checkout create` or `checkout addresses`) |
 | `--json` | — | Emit raw slots JSON |
 
 ## `checkout set-delivery` Flags
@@ -33,9 +33,10 @@ mercadona checkout set-delivery --checkout <id> --address <id> --slot <id> [flag
 ## Complete Delivery Selection Flow
 
 ```bash
-# 1. Create checkout and capture IDs
-CHK=$(mercadona checkout create --json | jq -r '.id')
-ADDR=$(mercadona checkout create --json | jq -r '.address.id')
+# 1. Create checkout and capture IDs in one call
+CREATE=$(mercadona checkout create --json)
+CHK=$(echo "$CREATE" | jq -r '.id')
+ADDR=$(echo "$CREATE" | jq -r '.address.id')
 
 # Or list addresses separately
 mercadona checkout addresses

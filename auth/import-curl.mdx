@@ -1,7 +1,7 @@
 ---
 title: "Import a Browser cURL Session into Mercadona CLI"
 sidebarTitle: "cURL Import"
-description: "Copy a browser request as cURL from DevTools to import your Bearer token, cookie, and customer ID. No refresh token — best for quick one-off authenticated commands."
+description: "Import a Bearer token and cookie from a DevTools cURL export into Mercadona CLI. No refresh token — best for quick one-off authenticated commands."
 ---
 
 `import-curl` extracts a Bearer access token, cookie, and customer ID from a DevTools "Copy as cURL" export and caches them to `~/.mercadona/token.json`. It is faster to set up than HAR import — no separate export step — but it provides no refresh token, so the session lasts only as long as the access token (approximately six weeks) with no automatic renewal. Use it for quick one-off authenticated commands; for ongoing use, switch to [`import-har`](/auth/import-har).

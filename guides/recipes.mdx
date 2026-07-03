@@ -1,7 +1,7 @@
 ---
 title: "Mercadona CLI Recipes: Real-World Usage Examples"
 sidebarTitle: "Recipes"
-description: "Copy-paste examples for pricing a shopping list, finding fresh items, sorting by price-per-kilo, tracking price drops, reading nutrition info, and comparing regional catalogs."
+description: "Real CLI examples: price a shopping list, find fresh items, sort by price-per-kilo, catch price drops, read nutrition data, and compare regional catalogs."
 ---
 
 The read commands (`search`, `batch`, `product`, `categories`, `total`) require no login and work immediately after install. These recipes show real use cases with actual command output — every example below is live CLI output from the live catalog.
@@ -108,7 +108,7 @@ Each product carries `price_decreased` and `previous_unit_price` fields in the A
 mercadona categories --id 112 --json | jq '.. | objects | select(.price_decreased==true)'
 ```
 
-A scan of ~440 staples in the oils and grains category turned up dozens of real reductions:
+A scan of ~440 staples in the Aceite (oils) category turned up dozens of real reductions:
 
 | id | product | was | now | drop |
 |---|---|---|---|---|

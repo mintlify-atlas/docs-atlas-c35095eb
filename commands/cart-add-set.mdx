@@ -1,7 +1,7 @@
 ---
-title: "mercadona cart add and cart set: Update Individual Cart Lines"
+title: "mercadona cart add / cart set: Update Individual Cart Lines"
 sidebarTitle: "cart add / set"
-description: "cart add increments a product's quantity. cart set assigns an absolute quantity (0 removes). Both enforce the --max spending cap before writing. Authentication required."
+description: "cart add increments a product's quantity; cart set assigns an absolute quantity (0 removes). Both enforce --max before writing. Authentication required."
 ---
 
 `cart add` and `cart set` update a single product line in your cart. `add` is additive — it increments the existing quantity by the amount you supply. `set` assigns an absolute quantity; passing `0` removes the item from the cart entirely. Both commands accept a `--max` spending cap and print a concise one-line summary after writing.
@@ -19,6 +19,7 @@ mercadona cart set <product_id> <qty> [flags]
 |---|---|---|
 | `--max <eur>` | 0/env/config | Refuse if resulting cart total exceeds this amount |
 | `--wh <code>` | config/mad1 | Warehouse code |
+| `--lang <code>` | config/es | Language code (es, en, ca, eu, vai) |
 | `--json` | false | Emit raw cart JSON (PUT response) |
 
 ## Examples
